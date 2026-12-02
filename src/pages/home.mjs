@@ -170,7 +170,7 @@ export function renderHome({ site, notes, data }) {
         // on the way to the same page.
         shots.length >= 3
           ? `<a class="hero__latest reveal" href="/archive/">
-        <span class="label">Newest in the archive</span>
+        <span class="hero__latest-head"><span class="stamp">Newest in the archive</span></span>
         <span class="hero__latest-row">
           ${shots
             .slice(0, 3)

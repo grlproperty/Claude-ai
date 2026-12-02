@@ -5462,3 +5462,24 @@ img.is-developing {
 }
 
 .entry__stamp { margin-bottom: var(--s3); }
+
+/* The home page's archive strip opens on a stamp, with a doodle beside it,
+   like every other heading on the site. */
+.hero__latest-head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.4rem 0.9rem;
+  margin-bottom: var(--s4);
+}
+
+.hero__latest-head .stamp { font-size: 0.72rem; }
+
+.hero__latest-head::after {
+  content: '';
+  width: 3.4rem;
+  height: 1.9rem;
+  background: var(--ink-arrow) no-repeat left center / contain;
+  transform: rotate(-4deg);
+  pointer-events: none;
+}
