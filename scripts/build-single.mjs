@@ -90,6 +90,9 @@ async function main() {
     if (rel === '404.html') continue;
     const path = '/' + rel.replace(/index\.html$/, '');
     const html = await readFile(file, 'utf8');
+    // A page that only exists to send an old address on is not a page here:
+    // the router's aliases send those addresses on instead.
+    if (/http-equiv="refresh"/i.test(html)) continue;
     const main = between(html, '<main', '</main>');
     if (!main) continue;
     const title = (/<title>([^<]*)<\/title>/.exec(html) || [, ''])[1];
@@ -97,7 +100,13 @@ async function main() {
   }
 
   const known = new Set(routes.map((r) => r.path));
-  const shell = await readFile(join(DIST, 'index.html'), 'utf8');
+  // The feed is a separate file, and the single-file site is published as
+  // index.html alone, so a footer link to it would lead nowhere. It is taken
+  // out, and the count beside its heading put right.
+  const shell = (await readFile(join(DIST, 'index.html'), 'utf8')).replace(
+    /(<span class="count">)(\d+)(<\/span><\/h2>\s*<ul class="index-list">(?:(?!<\/ul>)[\s\S])*?)<li><a href="\/feed\.xml">[^<]*<\/a><\/li>/,
+    (m, a, n, b) => a + String(Number(n) - 1).padStart(n.length, '0') + b
+  );
   const notFound = squeeze(between(await readFile(join(DIST, '404.html'), 'utf8'), '<main', '</main>') ?? '');
 
   // ---- assets --------------------------------------------------------------
@@ -456,8 +465,28 @@ ${favicon}<link rel="manifest" href="/site.webmanifest">
     var low = path.toLowerCase();
     if (views[low]) return low;
     if (views[low + '/']) return low + '/';
+    // The words people actually type or put in a bio for a page whose real
+    // name is different. A donation link that 404s loses the donation.
+    var key = low.charAt(low.length - 1) === '/' ? low : low + '/';
+    if (ALIAS[key] && views[ALIAS[key]]) return ALIAS[key];
+    // One word that starts like exactly one page's name ("/donat", "/fieldnotes").
+    var word = key.slice(1, -1).replace(/[^a-z]/g, '');
+    if (word.length >= 4 && key.split('/').length === 3) {
+      var near = Object.keys(views).filter(function (r) {
+        return r.split('/').length === 3 && r.slice(1, -1).replace(/[^a-z]/g, '').indexOf(word.slice(0, 4)) === 0;
+      });
+      if (near.length === 1) return near[0];
+    }
     return path;
   }
+
+  var ALIAS = {
+    '/donation/': '/donate/', '/donations/': '/donate/', '/donating/': '/donate/', '/give/': '/donate/',
+    '/giving/': '/donate/', '/support/': '/donate/', '/fund/': '/donate/', '/tip/': '/donate/', '/paypal/': '/donate/',
+    '/store/': '/shop/', '/products/': '/shop/', '/guides/': '/shop/', '/downloads/': '/shop/',
+    '/tool/': '/tools/', '/notes/': '/field-notes/', '/blog/': '/field-notes/', '/investigations/': '/field-notes/',
+    '/instagram/': '/archive/', '/research/': '/field-notes/', '/feed/': '/field-notes/', '/home/': '/', '/index.html/': '/', '/founder/': '/about/', '/contact-us/': '/contact/',
+  };
 
   function current() {
     var h = location.hash;
