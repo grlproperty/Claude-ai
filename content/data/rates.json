@@ -3,7 +3,7 @@
   "generated": true,
   "staleAfterDays": 30,
   "base": "USD",
-  "date": "2026-10-16",
+  "date": "2026-12-01",
   "source": "European Central Bank daily reference rates, via frankfurter.dev",
   "sourceUrl": "https://api.frankfurter.dev/v1/latest?base=USD",
   "currencies": [
@@ -11,73 +11,73 @@
       "code": "ZAR",
       "name": "South African rand",
       "symbol": "R",
-      "rate": 16.4338
+      "rate": 17.3409
     },
     {
       "code": "EUR",
       "name": "Euro",
       "symbol": "€",
-      "rate": 0.88865
+      "rate": 0.91684
     },
     {
       "code": "GBP",
       "name": "British pound",
       "symbol": "£",
-      "rate": 0.74989
+      "rate": 0.76596
     },
     {
       "code": "AUD",
       "name": "Australian dollar",
       "symbol": "A$",
-      "rate": 1.437
+      "rate": 1.5039
     },
     {
       "code": "CAD",
       "name": "Canadian dollar",
       "symbol": "C$",
-      "rate": 1.4161
+      "rate": 1.4257
     },
     {
       "code": "NZD",
       "name": "New Zealand dollar",
       "symbol": "NZ$",
-      "rate": 1.7656
+      "rate": 1.8371
     },
     {
       "code": "CHF",
       "name": "Swiss franc",
       "symbol": "CHF ",
-      "rate": 0.82396
+      "rate": 0.84285
     },
     {
       "code": "SEK",
       "name": "Swedish krona",
       "symbol": "kr ",
-      "rate": 9.904
+      "rate": 10.265
     },
     {
       "code": "INR",
       "name": "Indian rupee",
       "symbol": "₹",
-      "rate": 94.96
+      "rate": 92.5
     },
     {
       "code": "SGD",
       "name": "Singapore dollar",
       "symbol": "S$",
-      "rate": 1.2792
+      "rate": 1.2914
     },
     {
       "code": "JPY",
       "name": "Japanese yen",
       "symbol": "¥",
-      "rate": 158.02
+      "rate": 159.87
     },
     {
       "code": "BRL",
       "name": "Brazilian real",
       "symbol": "R$",
-      "rate": 5.0828
+      "rate": 5.5566
     }
   ]
 }
