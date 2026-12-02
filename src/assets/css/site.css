@@ -5290,7 +5290,7 @@ img.is-developing {
   --ink-zigzag: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 22' preserveAspectRatio='none' fill='none' stroke='%2312100f' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 15 L14 6 L25 16 L37 5 L49 15 L61 6 L73 16 L85 5 L97 15 L109 6 L121 16 L133 6 L145 15 L157 6 L169 15 L181 7 L195 13' stroke-width='2'/%3E%3C/svg%3E");
   --ink-loops: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 24' preserveAspectRatio='none' fill='none' stroke='%2312100f' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 15 C 22 15, 34 4, 44 7 C 54 10, 44 21, 38 15 C 32 9, 58 5, 80 12 C 100 18, 112 5, 122 8 C 132 11, 122 22, 116 16 C 110 10, 140 6, 197 12' stroke-width='2.1'/%3E%3C/svg%3E");
   --ink-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 90 50' fill='none' stroke='%2312100f' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M86 10 C 66 4, 40 6, 26 18 C 16 26, 13 34, 12 41' stroke-width='2.3'/%3E%3Cpath d='M12 41 L 5 29 M12 41 L 23 33' stroke-width='2.3'/%3E%3C/svg%3E");
-  --ink-burst: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 60' fill='none' stroke='%2312100f' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M30 4 L31 56' stroke-width='2.2'/%3E%3Cpath d='M8 18 L53 43' stroke-width='2.2'/%3E%3Cpath d='M9 43 L52 17' stroke-width='2.2'/%3E%3Cpath d='M4 31 L57 29' stroke-width='2.2'/%3E%3Cpath d='M17 8 L44 53' stroke-width='1.4' opacity='0.7'/%3E%3C/svg%3E");
+  --ink-mess: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 60' fill='none' stroke='%2312100f' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 40 C 16 9, 27 52, 37 17 S 52 54, 61 15 S 77 51, 88 18 C 92 12, 95 24, 93 30' stroke-width='2.4'/%3E%3Cpath d='M5 27 C 15 53, 25 6, 39 37 S 57 4, 68 41 S 84 8, 96 35' stroke-width='1.9'/%3E%3Cpath d='M12 20 C 28 28, 20 47, 36 44 C 52 41, 37 18, 53 22 C 69 26, 56 50, 73 46 C 90 42, 79 20, 91 25 C 97 28, 92 40, 84 42' stroke-width='1.5'/%3E%3Cpath d='M9 49 L27 11 L34 51 L50 9 L58 53 L74 11 L83 50 L93 15' stroke-width='1.1' opacity='0.65'/%3E%3C/svg%3E");
   --ink-tangle: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 70 60' fill='none' stroke='%2312100f' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M22 30 C 12 10, 58 2, 60 26 C 62 50, 18 58, 14 36 C 10 16, 50 12, 50 30 C 50 44, 28 46, 28 32 C 28 22, 44 22, 42 32 C 40 38, 34 36, 35 31' stroke-width='1.9'/%3E%3C/svg%3E");
   --ink-crosses: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 70 40' fill='none' stroke='%2312100f' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 10 L20 26 M20 9 L6 27' stroke-width='2.2'/%3E%3Cpath d='M30 12 L42 28 M43 11 L29 27' stroke-width='2.2'/%3E%3Cpath d='M52 10 L65 26 M64 10 L52 27' stroke-width='2.2'/%3E%3C/svg%3E");
   --ink-ring: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 100' preserveAspectRatio='none' fill='none' stroke='%2312100f' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M150 9 C 236 4, 296 26, 292 52 C 288 82, 196 96, 122 92 C 52 88, 6 72, 9 47 C 12 22, 86 7, 176 9 C 226 11, 268 20, 286 31' stroke-width='2.2'/%3E%3C/svg%3E");
@@ -5343,10 +5343,10 @@ img.is-developing {
   pointer-events: none;
 }
 
-.section:nth-of-type(4n + 2) .section-head__stamp::after { background-image: var(--ink-burst); width: 1.9rem; transform: rotate(8deg); }
+.section:nth-of-type(4n + 2) .section-head__stamp::after { background-image: var(--ink-mess); width: 3.2rem; transform: rotate(-6deg); }
 .section:nth-of-type(4n + 3) .section-head__stamp::after { background-image: var(--ink-tangle); width: 2.3rem; }
 .section:nth-of-type(4n) .section-head__stamp::after { background-image: var(--ink-crosses); width: 3rem; height: 1.6rem; }
-.article-head__stamp::after { background-image: var(--ink-burst); width: 1.9rem; transform: rotate(8deg); }
+.article-head__stamp::after { background-image: var(--ink-mess); width: 3.2rem; transform: rotate(-6deg); }
 .entry__stamp::after { background-image: var(--ink-tangle); width: 2.3rem; }
 
 .article-head__stamp,
@@ -5367,11 +5367,11 @@ img.is-developing {
 .tools-shelf::after {
   content: '';
   display: inline-block;
-  width: 1.3rem;
-  height: 1.3rem;
+  width: 2.4rem;
+  height: 1.4rem;
   margin-left: 0.7rem;
   vertical-align: -0.3rem;
-  background: var(--ink-burst) no-repeat center / contain;
+  background: var(--ink-mess) no-repeat center / contain;
 }
 
 /* The hero: the wordmark underlined in one stroke, and the sentence that
@@ -5441,7 +5441,7 @@ img.is-developing {
   }
 
   .article-head .wrap::after { right: 8%; }
-  .section-head--wide:not(.center):not(.section-head--split)::after { left: calc(100% + 3rem); background-image: var(--ink-burst); width: 6rem; height: 6rem; transform: rotate(12deg); }
+  .section-head--wide:not(.center):not(.section-head--split)::after { left: calc(100% + 3rem); background-image: var(--ink-mess); width: 9rem; height: 5.5rem; transform: rotate(-7deg); }
   main > article:has(.article-layout .toc) .article-head .wrap::after { background-image: var(--ink-crosses); width: 9rem; height: 5rem; }
 }
 
