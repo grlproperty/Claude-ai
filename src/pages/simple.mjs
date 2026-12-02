@@ -55,6 +55,7 @@ export function renderPage({ site, page }) {
       ${label(page.eyebrow ?? site.name)}
       <h1>${typo(page.title)}</h1>
       ${page.summary ? `<p class="lede">${typo(page.summary)}</p>` : ''}
+      ${page.stamp ? `<p class="article-head__stamp"><span class="stamp">${esc(page.stamp)}</span></p>` : ''}
     </div>
   </header>
 

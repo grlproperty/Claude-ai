@@ -184,6 +184,7 @@ export function renderEntry({ site, type, entry, entries, dataset, covers = {} }
       <h1 class="entry__name" style="font-size:clamp(2rem,5vw,3rem);">${typo(name)}</h1>
       <span class="tag">${esc(type.catOf(entry))}</span>
     </div>
+    <p class="entry__stamp"><span class="stamp">File ${String(entries.indexOf(entry) + 1).padStart(2, '0')} of ${entries.length}</span></p>
     ${type.sub ? `<p class="entry__runby">${typo(type.sub(entry))}</p>` : ''}
 
     <div class="detail-grid" style="margin-top:1.5rem;">

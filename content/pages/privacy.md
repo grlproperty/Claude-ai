@@ -1,5 +1,6 @@
 ---
 title: Privacy & POPIA
+stamp: POPIA-aligned
 summary: What this site collects, which is close to nothing, and how that sits with South Africa's Protection of Personal Information Act.
 order: 5
 ---

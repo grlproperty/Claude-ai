@@ -174,7 +174,7 @@ ${
 
 <section class="section on-white">
   <div class="wrap">
-    ${sectionHead({ eyebrow: 'How it arrives', title: 'Bought through PayPal, sent by email' })}
+    ${sectionHead({ eyebrow: 'How it arrives', title: 'Bought through PayPal, sent by email', stamp: 'Sent by email' })}
     <p class="mb-0" style="margin-top:var(--s5);"><a class="arrow" href="/faq/">Licensing, later editions, and everything else asked about these</a></p>
     <p class="prose">${typo(s.delivery)}</p>
     <p class="prose">${typo(s.deliveryNote)}</p>
@@ -197,7 +197,7 @@ ${
 
 <section class="section--tight">
   <div class="wrap">
-    ${sectionHead({ eyebrow: 'Before you buy', title: 'What these are not' })}
+    ${sectionHead({ eyebrow: 'Before you buy', title: 'What these are not', stamp: 'Not legal advice' })}
     ${note('Not legal advice', `<p class="mb-0">${typo(s.notAdvice)}</p>`)}
     <p class="prose">The reference sections in all eight are generated from the same reviewed datasets the <a href="/tools/">free tools</a> run on, so a change to a certification reaches the next edition rather than leaving a stale file in circulation. The edition date on the cover is the date the entries were true to their sources.</p>
     <p class="prose">Where an entry says what to have ready before using a claim, that is a description of what published guidance asks for &mdash; not an opinion on your liability. None of them makes a finding about any company&rsquo;s conduct; where a company or a scheme is named, the reference is to the public source cited. For a decision that carries legal or financial consequences, read the primary source and take advice from a qualified professional in your own country.</p>

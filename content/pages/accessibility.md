@@ -1,5 +1,6 @@
 ---
 title: Accessibility
+stamp: Contrast checked every build
 summary: What this platform commits to, what it currently meets, and how to report a barrier.
 order: 7
 ---

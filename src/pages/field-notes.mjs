@@ -99,10 +99,22 @@ function related(entry, all) {
 
   return `<section class="section on-pale">
     <div class="wrap">
-      ${sectionHead({ eyebrow: 'Continue', title: 'Related field notes' })}
+      ${sectionHead({ eyebrow: 'Continue', title: 'Related field notes', stamp: 'Keep reading' })}
       <div class="grid grid--3">${picked.map((e) => entryCard(e)).join('')}</div>
     </div>
   </section>`;
+}
+
+/**
+ * The stamp on a field note: how many separate sources it links to, counted
+ * from the note itself, so the number can never be more than is there.
+ */
+function caseStamp(entry) {
+  const links = new Set(
+    [...String(entry.html).matchAll(/href="(https?:\/\/[^"]+)"/g)]
+      .map((m) => m[1].replace(/#.*$/, ''))
+  );
+  return links.size ? `Case file · ${links.size} source${links.size === 1 ? '' : 's'} linked` : 'Case file';
 }
 
 export function renderFieldNote({ site, entry, all, covers = {} }) {
@@ -113,6 +125,7 @@ export function renderFieldNote({ site, entry, all, covers = {} }) {
       ${label((entry.topics ?? [entry.topic]).join(' · '))}
       <h1>${typo(entry.title)}</h1>
       <p class="lede">${typo(entry.summary)}</p>
+      <p class="article-head__stamp"><span class="stamp">${esc(caseStamp(entry))}</span></p>
       <div class="article-meta" style="margin-top:2rem;">
         <span><strong>${entry.readingTime} min</strong> read</span>
         ${entry.form ? `<span>${esc(entry.form)}</span>` : ''}

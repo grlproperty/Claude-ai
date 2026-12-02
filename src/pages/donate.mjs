@@ -58,7 +58,7 @@ export function renderDonate({ site, rates }) {
   const body = `
 <section class="section--tight" style="padding-top:clamp(2.5rem,6vw,5rem);">
   <div class="wrap">
-    ${sectionHead({ eyebrow: 'Self-funded', title: d.headline, lede: d.summary, wide: true, level: 1 })}
+    ${sectionHead({ eyebrow: 'Self-funded', title: d.headline, lede: d.summary, wide: true, level: 1, stamp: 'No advertisers · no sponsors' })}
   </div>
 </section>
 

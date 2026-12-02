@@ -1,5 +1,6 @@
 ---
 title: Editorial Standards
+stamp: A source beside every claim
 summary: How field notes are researched, sourced, reviewed, and corrected — published so readers can hold the platform to it.
 order: 2
 ---

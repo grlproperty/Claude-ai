@@ -1,5 +1,6 @@
 ---
 title: Funding & Conflicts
+stamp: No advertisers
 eyebrow: Disclosure
 summary: What we sell, who we will not work with, and why the paid work cannot touch the published work.
 order: 3

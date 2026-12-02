@@ -5276,3 +5276,189 @@ img.is-developing {
   .scheme { animation: none; }
   .fibre-bar__seg { transition: none; }
 }
+
+/* ------------------------------------------------------------ THE SCRIBBLES
+
+   Black ink over the print, the way the Instagram plates mark them: a line
+   drawn under a title, a ring round the sentence that matters, a doodle in
+   the margin of a stamp. All decoration, so all of it is in pseudo-elements a
+   screen reader never announces and a pointer passes straight through. On a
+   dark or crimson ground the same marks are drawn in white. */
+
+:root {
+  --ink-squiggle: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 22' preserveAspectRatio='none' fill='none' stroke='%2312100f' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 13 C 22 5, 38 19, 58 11 S 96 3, 118 11 S 158 19, 197 8' stroke-width='2.4'/%3E%3Cpath d='M10 16 C 44 9, 74 18, 112 13 S 166 9, 190 13' stroke-width='1.4' opacity='0.75'/%3E%3C/svg%3E");
+  --ink-zigzag: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 22' preserveAspectRatio='none' fill='none' stroke='%2312100f' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 15 L14 6 L25 16 L37 5 L49 15 L61 6 L73 16 L85 5 L97 15 L109 6 L121 16 L133 6 L145 15 L157 6 L169 15 L181 7 L195 13' stroke-width='2'/%3E%3C/svg%3E");
+  --ink-loops: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 24' preserveAspectRatio='none' fill='none' stroke='%2312100f' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 15 C 22 15, 34 4, 44 7 C 54 10, 44 21, 38 15 C 32 9, 58 5, 80 12 C 100 18, 112 5, 122 8 C 132 11, 122 22, 116 16 C 110 10, 140 6, 197 12' stroke-width='2.1'/%3E%3C/svg%3E");
+  --ink-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 90 50' fill='none' stroke='%2312100f' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M86 10 C 66 4, 40 6, 26 18 C 16 26, 13 34, 12 41' stroke-width='2.3'/%3E%3Cpath d='M12 41 L 5 29 M12 41 L 23 33' stroke-width='2.3'/%3E%3C/svg%3E");
+  --ink-burst: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 60' fill='none' stroke='%2312100f' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M30 4 L31 56' stroke-width='2.2'/%3E%3Cpath d='M8 18 L53 43' stroke-width='2.2'/%3E%3Cpath d='M9 43 L52 17' stroke-width='2.2'/%3E%3Cpath d='M4 31 L57 29' stroke-width='2.2'/%3E%3Cpath d='M17 8 L44 53' stroke-width='1.4' opacity='0.7'/%3E%3C/svg%3E");
+  --ink-tangle: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 70 60' fill='none' stroke='%2312100f' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M22 30 C 12 10, 58 2, 60 26 C 62 50, 18 58, 14 36 C 10 16, 50 12, 50 30 C 50 44, 28 46, 28 32 C 28 22, 44 22, 42 32 C 40 38, 34 36, 35 31' stroke-width='1.9'/%3E%3C/svg%3E");
+  --ink-crosses: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 70 40' fill='none' stroke='%2312100f' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 10 L20 26 M20 9 L6 27' stroke-width='2.2'/%3E%3Cpath d='M30 12 L42 28 M43 11 L29 27' stroke-width='2.2'/%3E%3Cpath d='M52 10 L65 26 M64 10 L52 27' stroke-width='2.2'/%3E%3C/svg%3E");
+  --ink-ring: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 100' preserveAspectRatio='none' fill='none' stroke='%2312100f' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M150 9 C 236 4, 296 26, 292 52 C 288 82, 196 96, 122 92 C 52 88, 6 72, 9 47 C 12 22, 86 7, 176 9 C 226 11, 268 20, 286 31' stroke-width='2.2'/%3E%3C/svg%3E");
+}
+
+/* Under every section title and page title: one of three hands, so a page of
+   them never repeats the same stroke twice in a row. */
+.section-head h1::after,
+.section-head h2::after,
+.article-head h1::after,
+.entry__head .entry__name::after {
+  content: '';
+  display: block;
+  width: clamp(5.5rem, 24%, 10rem);
+  height: 0.75rem;
+  margin-top: 0.5rem;
+  background: var(--ink-squiggle) no-repeat left center / 100% 100%;
+  pointer-events: none;
+}
+
+.section:nth-of-type(3n + 2) .section-head h2::after,
+.article-head h1::after { background-image: var(--ink-loops); }
+.section:nth-of-type(3n) .section-head h2::after,
+.entry__head .entry__name::after { background-image: var(--ink-zigzag); }
+
+.center .section-head h2::after,
+.section-head.center h2::after { margin-inline: auto; }
+
+/* A doodle beside each stamp. */
+.section-head__stamp,
+.article-head__stamp,
+.entry__stamp {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.4rem 0.9rem;
+}
+
+.center .section-head__stamp,
+.section-head.center .section-head__stamp { justify-content: center; }
+
+.section-head__stamp::after,
+.article-head__stamp::after,
+.entry__stamp::after {
+  content: '';
+  width: 3.4rem;
+  height: 1.9rem;
+  background: var(--ink-arrow) no-repeat left center / contain;
+  transform: rotate(-4deg);
+  pointer-events: none;
+}
+
+.section:nth-of-type(4n + 2) .section-head__stamp::after { background-image: var(--ink-burst); width: 1.9rem; transform: rotate(8deg); }
+.section:nth-of-type(4n + 3) .section-head__stamp::after { background-image: var(--ink-tangle); width: 2.3rem; }
+.section:nth-of-type(4n) .section-head__stamp::after { background-image: var(--ink-crosses); width: 3rem; height: 1.6rem; }
+.article-head__stamp::after { background-image: var(--ink-burst); width: 1.9rem; transform: rotate(8deg); }
+.entry__stamp::after { background-image: var(--ink-tangle); width: 2.3rem; }
+
+.article-head__stamp,
+.entry__stamp { margin: var(--s4) 0 0; }
+
+/* Body headings inside an article: a short underline only. */
+.prose h2::after {
+  content: '';
+  display: block;
+  width: 4.5rem;
+  height: 0.6rem;
+  margin-top: 0.4rem;
+  background: var(--ink-squiggle) no-repeat left center / 100% 100%;
+  pointer-events: none;
+}
+
+/* The tools page's shelf labels get a burst. */
+.tools-shelf::after {
+  content: '';
+  display: inline-block;
+  width: 1.3rem;
+  height: 1.3rem;
+  margin-left: 0.7rem;
+  vertical-align: -0.3rem;
+  background: var(--ink-burst) no-repeat center / contain;
+}
+
+/* The hero: the wordmark underlined in one stroke, and the sentence that
+   matters ringed in ink. The ring needs the line whole, so only where it is. */
+.hero__title::after {
+  content: '';
+  display: block;
+  width: min(62%, 26rem);
+  height: clamp(0.8rem, 1.6vw, 1.3rem);
+  margin-top: 0.12em;
+  background: var(--ink-loops) no-repeat left center / 100% 100%;
+  pointer-events: none;
+}
+
+@media (min-width: 64rem) {
+  .hero__claim .mark {
+    position: relative;
+  }
+
+  .hero__claim .mark::after {
+    content: '';
+    position: absolute;
+    inset: -0.42em -0.75em -0.5em -0.62em;
+    background: var(--ink-ring) no-repeat center / 100% 100%;
+    pointer-events: none;
+  }
+}
+
+/* On a dark or crimson ground the ink is chalk. */
+.on-dark .section-head h2::after,
+.on-crimson .section-head h2::after,
+.on-dark .section-head__stamp::after,
+.on-crimson .section-head__stamp::after,
+.on-dark .tools-shelf::after,
+.on-crimson .tools-shelf::after {
+  filter: invert(1);
+}
+
+@media print {
+  .section-head h1::after,
+  .section-head h2::after,
+  .article-head h1::after,
+  .section-head__stamp::after,
+  .article-head__stamp::after,
+  .prose h2::after { display: none; }
+}
+
+/* Margin doodles: the empty half of a wide screen beside a page title takes
+   one big mark, a different one per kind of page. Only where there is room
+   for it, so it never sits on the text or pushes the page sideways. */
+@media (min-width: 72rem) {
+  .article-head .wrap,
+  .section-head--wide:not(.center):not(.section-head--split) {
+    position: relative;
+  }
+
+  .article-head .wrap::after,
+  .section-head--wide:not(.center):not(.section-head--split)::after {
+    content: '';
+    position: absolute;
+    top: 12%;
+    width: 8.5rem;
+    height: 7.5rem;
+    background: var(--ink-tangle) no-repeat center / contain;
+    transform: rotate(-8deg);
+    pointer-events: none;
+  }
+
+  .article-head .wrap::after { right: 8%; }
+  .section-head--wide:not(.center):not(.section-head--split)::after { left: calc(100% + 3rem); background-image: var(--ink-burst); width: 6rem; height: 6rem; transform: rotate(12deg); }
+  main > article:has(.article-layout .toc) .article-head .wrap::after { background-image: var(--ink-crosses); width: 9rem; height: 5rem; }
+}
+
+/* An ink line drawn across the top of the footer, in chalk on the black. */
+.colophon { position: relative; }
+
+.colophon::before {
+  content: '';
+  position: absolute;
+  left: var(--gutter);
+  right: var(--gutter);
+  top: 1.6rem;
+  height: 1.1rem;
+  background: var(--ink-loops) no-repeat left center / 100% 100%;
+  filter: invert(1);
+  opacity: 0.55;
+  pointer-events: none;
+}
+
+.entry__stamp { margin-bottom: var(--s3); }

@@ -1,5 +1,6 @@
 ---
 title: Questions
+stamp: Plain answers
 summary: What this site is, who pays for it, how the sources work, what the documents contain, and how corrections are handled.
 order: 2
 ---

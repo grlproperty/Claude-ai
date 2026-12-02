@@ -1,5 +1,6 @@
 ---
 title: Corrections
+stamp: Published in full
 summary: Substantive corrections to published work, listed in full with the date and the nature of the change.
 order: 3
 ---

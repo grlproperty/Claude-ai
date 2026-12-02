@@ -1,5 +1,6 @@
 ---
 title: About
+stamp: Self-funded · est. 2026
 summary: FERAL FEMME investigates every industry built on a body that could not agree to it — and holds animals and women at equal weight.
 order: 1
 ---

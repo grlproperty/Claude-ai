@@ -1,5 +1,6 @@
 ---
 title: Contact
+stamp: Write to us
 summary: One address covers everything — tips, corrections, press, partnerships, and the founder directly.
 order: 4
 ---

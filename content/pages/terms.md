@@ -1,5 +1,6 @@
 ---
 title: Terms of Use
+stamp: Read the small print
 summary: The terms on which this platform is published, and how its work may be reused.
 order: 6
 ---

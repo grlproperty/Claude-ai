@@ -1,5 +1,6 @@
 ---
 title: Disclosures
+stamp: Declared
 eyebrow: Disclosure
 summary: How the imagery is made, where the money comes from, and what we do when we get something wrong — in one place, written before anyone has to ask.
 order: 3
