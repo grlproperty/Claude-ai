@@ -22,7 +22,7 @@ FERAL FEMME is published by **Ayden Rosemary Brown**, who trades under that name
 
 **No third-party scripts, embeds, or trackers.** No social widgets, no embedded players, no tag managers, no advertising pixels. Every asset on every page is served from this domain.
 
-**The tools read what you give them on your own device.** The label scanner, the claim checker, the quiz and the message builder run entirely in your browser. What you type is not sent anywhere and is not stored. A photograph of a label is read on your device, by a text-recognition library served from this domain like every other file here; the photograph is never uploaded. The message builder writes a message and hands it to your own email program. Nothing is sent from this site, and we never see it.
+**The tools read what you give them on your own device.** The label scanner, the claim checker, the quiz and the message builder run entirely in your browser. What you type is not sent anywhere and is not stored. The message builder writes a message and hands it to your own email program. Nothing is sent from this site, and we never see it.
 
 **No profiling**, no cross-site tracking, and no personal information sold or shared with anyone.
 

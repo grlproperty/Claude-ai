@@ -37,6 +37,9 @@ export function renderHome({ site, notes, data }) {
   // existed — an unsourced number on the front page of a publication whose
   // whole argument is that a claim should be checkable against its source.
   const tools = [
+    ['Animal or Not?', '/tools/animal-or-not/', 'Ten names as a label prints them. Cera Alba, CI 75470, nubuck: did each one come from an animal? Two minutes, with a score card to share.'],
+    ['What’s It Made Of?', '/tools/fibres/', 'Type in the label sewn inside a garment and see how much of it came from an animal, and what exists instead.'],
+    ['Compare the Marks', '/tools/compare/', `Two logos, both looking like a promise. Put up to three of ${data.certifications.schemes.length} schemes side by side.`],
     ['Spot the Greenwash', '/tools/spot/', 'Ten claims off the kind of packaging you buy every week. Which ones tell you anything? Two minutes, with a score card to share.'],
     ['Message Builder', '/tools/ask/', 'A short, polite message asking a brand what evidence is behind a claim. Written for you, sent from your own email.'],
     ['Claim Checker', '/tools/claims/', `For brands. Paste your own copy and see which of ${data.greenwashing.terms.length} terms it uses, and what to have ready for each.`],

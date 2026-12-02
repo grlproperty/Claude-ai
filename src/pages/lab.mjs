@@ -43,16 +43,10 @@ export function scannerPanel({ mode = 'reader', h = 'h2', id = 'lab-in' } = {}) 
   }"></textarea>
   <div class="lab__controls">
     <button type="button" class="btn" data-lab-run>${reader ? 'Check this label' : 'Check this copy'}</button>
-    ${
-      reader
-        ? `<button type="button" class="btn btn--ghost" data-lab-photo>Photograph the label</button>
-    <input type="file" accept="image/*" capture="environment" data-lab-file hidden tabindex="-1" aria-label="Photograph of the label">`
-        : ''
-    }
     <button type="button" class="chip" data-lab-sample>Try an example</button>
     <button type="button" class="chip" data-lab-clear>Clear</button>
   </div>
-  <p class="lab__privacy">Nothing you type${reader ? ' or photograph' : ''} leaves this page. There is no account and nothing is stored.</p>
+  <p class="lab__privacy">Nothing you type leaves this page. There is no account and nothing is stored.</p>
   <p class="lab-status" data-lab-status role="status" aria-live="polite" hidden></p>
   <div class="lab__out" data-lab-out hidden></div>
   <div class="lab__after" data-lab-after hidden>
@@ -116,10 +110,10 @@ export function renderScan({ site, data, covers = {} }) {
     path: '/tools/scan/',
     eyebrow: 'Free tool',
     title: 'Label Scanner',
-    lede: 'Type, paste or photograph what is printed on a product. This reads it back: which ingredients and fibres come from an animal, which you would have to ask about, which words are doing the selling, and what each certification on it does not cover.',
+    lede: 'Type or paste what is printed on a product. This reads it back: which ingredients and fibres come from an animal, which you would have to ask about, which words are doing the selling, and what each certification on it does not cover.',
     stamp: `${c.ingredients + c.terms + c.schemes + c.materials} entries behind it · free to use`,
     description:
-      'Paste or photograph a product label and read back which ingredients and fibres come from an animal, which words are marketing, and what each certification does not cover.',
+      'Paste a product label and read back which ingredients and fibres come from an animal, which words are marketing, and what each certification does not cover.',
     inner: `${scannerPanel({ mode: 'reader' })}
     ${behind(c)}
     ${note(
@@ -240,6 +234,146 @@ export function renderAsk({ site, covers = {} }) {
       `<p class="mb-0">${typo(
         'These messages ask; they do not accuse, and they are a starting point to adapt, not a legal document. Sending one does not make a complaint well-founded or a statement about a business safe to publish. If the answer does not settle it, the follow-up, the questions for a certification scheme, a retailer and a regulator, and the logs to keep are in'
       )} <a href="/shop/">The Complaint Kit</a>.</p>`
+    )}`,
+  });
+}
+
+// ------------------------------------------------- the three in /assets/js/play.js
+
+export const PLAY_SCRIPTS = [...LAB_SCRIPTS, '/assets/js/play.js'];
+
+const playShell = (args) =>
+  layout({
+    site: args.site,
+    title: args.title,
+    description: args.description,
+    path: args.path,
+    scripts: PLAY_SCRIPTS,
+    body: `
+<section class="section--tight" style="padding-top:clamp(2.5rem,6vw,5rem);">
+  <div class="wrap">
+    ${sectionHead({ eyebrow: args.eyebrow, title: args.title, lede: args.lede, stamp: args.stamp, wide: true, level: 1 })}
+    ${args.inner}
+  </div>
+</section>
+
+${shelf(args.site, args.covers, { tier: args.tier, limit: 2 })}
+${supportBanner(args.site)}
+`,
+  });
+
+// ------------------------------------------------------ /tools/animal-or-not/
+
+export function renderAnimalOrNot({ site, data, covers = {} }) {
+  const animal = data.ingredients.ingredients.filter((i) => i.cat === 'Animal').length;
+  const aliases = data.ingredients.ingredients.reduce((n, i) => n + (i.aliases ?? []).length, 0);
+  const named = data.ingredients.ingredients.filter((i) => i.cat === 'Animal' && (i.aliases ?? []).length).length;
+  // Named from the file, so the sentence cannot drift from the answers.
+  const pool = data.ingredients.ingredients.filter((i) => i.cat === 'Varies').map((i) => i.name);
+  const known = ['Glycerin', 'Stearic Acid', 'Squalane'].filter((n) => pool.includes(n));
+  const varies = (known.length === 3 ? known : pool).slice(0, 3);
+  const either = varies.length > 1 ? `${varies.slice(0, -1).join(', ')} and ${varies.at(-1)}` : varies[0] ?? 'Some';
+  return playShell({
+    site,
+    covers,
+    tier: 'reader',
+    path: '/tools/animal-or-not/',
+    eyebrow: 'Free game · two minutes',
+    title: 'Animal or Not?',
+    lede: 'Ten names off the back of a pack or the label in a jumper. For each one: did it come from an animal? Most of the hard ones are printed under a name you would never guess.',
+    stamp: `${data.ingredients.ingredients.length} ingredients · ${aliases} other names · two decks`,
+    description:
+      'A two-minute game: ten ingredient or fibre names as a label prints them. Did each one come from an animal? With the answer, the reason and a score card to share.',
+    inner: `<div class="aon" data-aon hidden>
+      <div data-aon-stage></div>
+      <p class="lab-status" data-aon-status role="status" aria-live="polite" hidden></p>
+    </div>
+    ${noscript('The game')}
+    <div class="lab-behind">
+      <h2>Why it is harder than it looks</h2>
+      <ul class="lab-behind__list">
+        <li>${animal} of the ${data.ingredients.ingredients.length} ingredients in the file always come from an animal, and ${named === animal ? 'every one' : named} of them can be printed under another name. Beeswax can appear as Cera Alba; carmine as CI 75470.</li>
+        <li>“Could be either” is a real answer. ${either} can each be made more than one way, and the label does not have to say which.</li>
+        <li>When the answer is “could be either”, the only way to know is to ask. The <a href="/tools/ask/">Message Builder</a> writes the question for you.</li>
+      </ul>
+    </div>
+    ${note(
+      'Where the answers come from',
+      `<p class="mb-0">Every answer is the category given in the <a href="/tools/ingredients/">Ingredient Decoder</a> or the <a href="/tools/materials/">Material Decoder</a>, and every explanation is that entry’s own text. Nothing you choose is recorded or sent anywhere.</p>`
+    )}`,
+  });
+}
+
+// ------------------------------------------------------------ /tools/compare/
+
+export function renderCompare({ site, data, covers = {} }) {
+  const n = data.certifications.schemes.length;
+  const pick = (i, label) => `<label class="ask-field marks-pick__f"><span>${label}</span><select data-marks-pick></select></label>`;
+  return playShell({
+    site,
+    covers,
+    tier: 'reader',
+    path: '/tools/compare/',
+    eyebrow: 'Free tool',
+    title: 'Compare the Marks',
+    lede: 'Two logos on two packs, and both look like a promise. Put them side by side: who runs each one, what it actually checks, and what it does not promise.',
+    stamp: `${n} schemes · up to three at once`,
+    description:
+      'Put two or three certification marks side by side: who runs each, what it checks, and what it does not promise.',
+    inner: `<div class="marks" data-marks hidden>
+      <p class="lab__label" id="marks-sets-l">Common mix-ups</p>
+      <div class="marks-sets" data-marks-sets role="group" aria-labelledby="marks-sets-l"></div>
+      <div class="marks-pick">
+        ${pick(0, 'First mark')}
+        ${pick(1, 'Second mark')}
+        ${pick(2, 'Third mark')}
+      </div>
+      <div class="marks-grid" data-marks-grid aria-live="polite"></div>
+    </div>
+    ${noscript('The comparison')}
+    ${note(
+      'A logo is not on this page',
+      `<p class="mb-0">The marks are named, not drawn: a copied logo is exactly what a counterfeit label uses. Everything in each column is the entry in the <a href="/tools/certifications/">Certification Decoder</a>, which names its source. Check a mark on a pack against the scheme’s own public register before you rely on it.</p>`
+    )}`,
+  });
+}
+
+// ------------------------------------------------------------- /tools/fibres/
+
+export function renderFibres({ site, data, covers = {} }) {
+  const animal = data.materials.materials.filter((m) => m.cat === 'animal').length;
+  return playShell({
+    site,
+    covers,
+    tier: 'reader',
+    path: '/tools/fibres/',
+    eyebrow: 'Free tool',
+    title: 'What’s It Made Of?',
+    lede: 'Type in the label sewn inside a garment, or pick something from the rail. See at a glance how much of it came from an animal, what that cost, and what exists instead.',
+    stamp: `${data.materials.materials.length} materials · ${animal} from an animal`,
+    description:
+      'Type in a clothing label and see how much of the garment came from an animal, what each fibre cost, and what exists instead.',
+    inner: `<div class="lab fibre" data-fibre hidden>
+      <label class="lab__label" for="fibre-paste">Type the label</label>
+      <div class="fibre-paste">
+        <input id="fibre-paste" type="text" data-fibre-paste placeholder="70% wool, 30% polyamide" autocomplete="off" spellcheck="false">
+        <button type="button" class="btn" data-fibre-read>Read it</button>
+      </div>
+      <p class="lab__label fibre-or" id="fibre-presets-l">Or pick something off the rail</p>
+      <div class="marks-sets" data-fibre-presets role="group" aria-labelledby="fibre-presets-l"></div>
+      <div class="fibre-build">
+        <p class="lab__label">The label, fibre by fibre</p>
+        <div data-fibre-rows></div>
+        <button type="button" class="chip" data-fibre-add>Add a fibre</button>
+      </div>
+      <p class="lab-status" data-fibre-status role="status" aria-live="polite" hidden></p>
+      <div class="lab__out fibre-out" data-fibre-out aria-live="polite"></div>
+      <p class="lab__privacy">Nothing you type leaves this page. There is no account and nothing is stored.</p>
+    </div>
+    ${noscript('The garment reader')}
+    ${note(
+      'What this can and cannot tell you',
+      `<p class="mb-0">It reads the fibre names on a label, the same names the <a href="/tools/materials/">Material Decoder</a> holds. It cannot tell you where a fibre came from or how the animal was kept: a certified wool and an uncertified one read the same here. For that, look for a named scheme on the label, and <a href="/tools/compare/">compare what it covers</a>.</p>`
     )}`,
   });
 }

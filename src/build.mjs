@@ -34,7 +34,7 @@ import { buildTermIndex, crosslink } from './lib/crosslink.mjs';
 import { renderPage, renderNotFound, renderRedirect } from './pages/simple.mjs';
 import { renderFindUs } from './pages/find-us.mjs';
 import { renderShop } from './pages/shop.mjs';
-import { renderScan, renderClaims, renderSpot, renderAsk } from './pages/lab.mjs';
+import { renderScan, renderClaims, renderSpot, renderAsk, renderAnimalOrNot, renderCompare, renderFibres } from './pages/lab.mjs';
 import { buildLexicon, lexiconScript } from './lib/lexicon.mjs';
 import {
   buildOgImages,
@@ -346,12 +346,15 @@ async function main() {
     track(path, { priority: '0.8', lastmod: dataset.reviewed });
   }
 
-  // The four tools a reader puts something of their own through.
+  // The tools a reader puts something of their own through.
   for (const [path, render] of [
     ['/tools/scan/', renderScan],
     ['/tools/claims/', renderClaims],
     ['/tools/spot/', renderSpot],
     ['/tools/ask/', renderAsk],
+    ['/tools/animal-or-not/', renderAnimalOrNot],
+    ['/tools/compare/', renderCompare],
+    ['/tools/fibres/', renderFibres],
   ]) {
     await writePage(path, render({ site, data, covers: data.covers }));
     track(path, { priority: '0.9' });
@@ -453,7 +456,10 @@ async function main() {
   const index = [
     ...notes.map((e) => ({ t: e.title, u: e.url, s: e.summary, k: 'Field note', c: e.topic ?? '', b: e.text.slice(0, 1200) })),
     ...pages.map((e) => ({ t: e.title, u: e.url, s: e.summary, k: 'Page', c: '', b: e.text.slice(0, 600) })),
-    { t: 'Label Scanner', u: '/tools/scan/', s: 'Paste or photograph a product label and read back what it says.', k: 'Tool', c: '', b: 'scan label ingredients fabric certification photograph camera check product' },
+    { t: 'Label Scanner', u: '/tools/scan/', s: 'Paste a product label and read back what it says.', k: 'Tool', c: '', b: 'scan label ingredients fabric certification check product' },
+    { t: 'Animal or Not?', u: '/tools/animal-or-not/', s: 'Ten ingredient or fibre names: did each come from an animal?', k: 'Tool', c: '', b: 'game quiz animal ingredient fibre names cera alba carmine lanolin guess' },
+    { t: 'Compare the Marks', u: '/tools/compare/', s: 'Two or three certification marks side by side.', k: 'Tool', c: '', b: 'compare certification logo label leaping bunny peta vegan fairtrade gots difference' },
+    { t: 'What’s It Made Of?', u: '/tools/fibres/', s: 'Type a clothing label and see how much came from an animal.', k: 'Tool', c: '', b: 'clothing label fibre composition wool silk cashmere down garment percentage' },
     { t: 'Claim Checker', u: '/tools/claims/', s: 'Paste marketing copy and see which claims it makes and what each calls for.', k: 'Tool', c: '', b: 'brand copy claims substantiation evidence greenwashing checker' },
     { t: 'Spot the Greenwash', u: '/tools/spot/', s: 'Ten packaging claims: which ones tell you anything?', k: 'Tool', c: '', b: 'quiz game greenwash labels score' },
     { t: 'Message Builder', u: '/tools/ask/', s: 'Write a short message asking a brand for its evidence.', k: 'Tool', c: '', b: 'email letter template ask brand question evidence ingredient animal testing' },

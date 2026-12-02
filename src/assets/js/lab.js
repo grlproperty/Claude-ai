@@ -17,8 +17,7 @@
  * something about a term or a scheme that its own page does not.
  *
  * Nothing typed here leaves the page. There is no request, no storage and no
- * account; the one hand-off between two tools travels in the address. A photograph is read on the device by a library served from this
- * domain, loaded only when the camera button is pressed.
+ * account; the one hand-off between two tools travels in the address.
  *
  * Every control starts hidden and is revealed here, so a reader without
  * JavaScript never sees a box that would not work.
@@ -532,62 +531,6 @@
 
   // ----------------------------------------------------------------- the box
 
-  var ocr = null;
-
-  function loadOcr() {
-    if (ocr) return ocr;
-    ocr = new Promise(function (resolve, reject) {
-      if (window.Tesseract) return resolve(window.Tesseract);
-      var s = document.createElement('script');
-      s.src = (SINGLE ? '' : '/') + 'vendor/ocr/tesseract.min.js';
-      s.onload = function () { window.Tesseract ? resolve(window.Tesseract) : reject(new Error('library')); };
-      s.onerror = function () { ocr = null; reject(new Error('network')); };
-      document.head.appendChild(s);
-    });
-    return ocr;
-  }
-
-  /** Phone photographs are twelve megapixels; the reader wants about two. */
-  function shrink(file) {
-    return new Promise(function (resolve) {
-      var img = new Image();
-      var url = URL.createObjectURL(file);
-      img.onload = function () {
-        var max = 2000, k = Math.min(1, max / Math.max(img.width, img.height));
-        var c = document.createElement('canvas');
-        c.width = Math.round(img.width * k);
-        c.height = Math.round(img.height * k);
-        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-        URL.revokeObjectURL(url);
-        resolve(c);
-      };
-      img.onerror = function () { URL.revokeObjectURL(url); resolve(file); };
-      img.src = url;
-    });
-  }
-
-  function readPhoto(file, say) {
-    var base = new URL((SINGLE ? '' : '/') + 'vendor/ocr/', location.href).href;
-    say('Loading the reader…');
-    return Promise.all([loadOcr(), shrink(file)]).then(function (got) {
-      var T = got[0];
-      return T.createWorker('eng', 1, {
-        workerPath: base + 'worker.min.js',
-        corePath: base,
-        langPath: base,
-        logger: function (m) {
-          if (m.status === 'recognizing text') say('Reading the label… ' + Math.round(m.progress * 100) + '%');
-          else if (/loading|initializ/.test(m.status)) say('Loading the reader…');
-        },
-      }).then(function (worker) {
-        return worker.recognize(got[1]).then(function (res) {
-          worker.terminate();
-          return res.data.text;
-        });
-      });
-    });
-  }
-
   function initLab() {
     Array.prototype.forEach.call(document.querySelectorAll('[data-lab]'), function (box) {
       if (box.getAttribute('data-ready') || !LEX) return;
@@ -597,7 +540,6 @@
       var input = box.querySelector('[data-lab-input]');
       var out = box.querySelector('[data-lab-out]');
       var status = box.querySelector('[data-lab-status]');
-      var file = box.querySelector('[data-lab-file]');
       var after = box.querySelector('[data-lab-after]');
       var last = null;
       box.hidden = false;
@@ -612,7 +554,7 @@
         if (!input.value.trim()) {
           out.hidden = true;
           if (after) after.hidden = true;
-          say(mode === 'brand' ? 'Paste the copy first.' : 'Type, paste or photograph the label first.');
+          say(mode === 'brand' ? 'Paste the copy first.' : 'Type or paste the label first.');
           input.focus();
           return;
         }
@@ -640,44 +582,6 @@
         say('');
         input.focus();
       });
-
-      var photo = box.querySelector('[data-lab-photo]');
-      if (photo && file) {
-        photo.addEventListener('click', function () {
-          // A browser will not start the reader from a file opened off a disk.
-          if (location.protocol === 'file:') {
-            say('Reading a photograph works on the website, not from a file opened on your computer. You can type or paste the label here instead.');
-            return;
-          }
-          file.click();
-        });
-        file.addEventListener('change', function () {
-          var f = file.files && file.files[0];
-          if (!f) return;
-          photo.disabled = true;
-          readPhoto(f, say)
-            .then(function (text) {
-              text = String(text || '').replace(/[ \t]+\n/g, '\n').trim();
-              if (!text) {
-                say('No words could be read in that photograph. Try closer, flatter and in better light, or type it in.');
-                return;
-              }
-              input.value = (input.value.trim() ? input.value.trim() + '\n' : '') + text;
-              say('Read from the photograph. Check the words above, correct anything it misread, then check it.');
-              run();
-              say('Read from the photograph. A camera misreads small print: correct anything wrong above and check it again.');
-            })
-            .catch(function (err) {
-              say(err && err.message === 'network'
-                ? 'The photograph reader could not be loaded. It needs a connection the first time. You can type or paste the label instead.'
-                : 'That photograph could not be read here. You can type or paste the label instead.');
-            })
-            .then(function () {
-              photo.disabled = false;
-              file.value = '';
-            });
-        });
-      }
 
       out.addEventListener('click', function (e) {
         var go = e.target.closest && e.target.closest('[data-ask-go]');
@@ -950,6 +854,15 @@
   // The single-file build swaps page content without reloading.
   window.FF = window.FF || {};
   window.FF.initLab = init;
+  // The image-card helpers, for the tools in play.js to draw with the same hand.
+  window.FF.card = {
+    fontsReady: fontsReady,
+    wrap: wrap,
+    spaced: spaced,
+    masthead: masthead,
+    save: save,
+    colors: { ink: INK, crimson: CRIMSON, blush: BLUSH, white: WHITE, dim: DIM },
+  };
   // For the build's own tests: the engine, with no page around it.
   window.FF.scan = scan;
 })();

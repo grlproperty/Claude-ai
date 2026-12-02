@@ -122,8 +122,9 @@ async function main() {
   const css = await readFile(join(DIST, 'assets/css/site.css'), 'utf8');
   const js = [];
   // cage-mesh.js declares the model cage.js reads, so it has to come first.
-  // lexicon.js sets the global lab.js reads, so it comes first of the two.
-  for (const f of ['site.js', 'filter.js', 'inci.js', 'lexicon.js', 'lab.js', 'cage-mesh.js', 'cage.js'])
+  // lexicon.js sets the global lab.js and play.js read, so it comes first, and
+  // lab.js before play.js, which draws its image cards with lab.js's helpers.
+  for (const f of ['site.js', 'filter.js', 'inci.js', 'lexicon.js', 'lab.js', 'play.js', 'cage-mesh.js', 'cage.js'])
     js.push(await readFile(join(DIST, 'assets/js', f), 'utf8'));
 
   // Images are re-encoded down: at a data URI every byte is paid for on the
@@ -142,7 +143,7 @@ async function main() {
   };
 
   const DOWNLOADS_DIR = join(DIST, 'downloads');
-  const INLINE_PDFS = process.argv.includes('--inline-pdfs');
+  const INLINE_PDFS = !process.argv.includes('--pdfs-alongside');
   const IG = join(DIST, 'assets/img/instagram');
   for (const f of await readdir(IG)) {
     if (!f.endsWith('-640.webp')) continue;
@@ -184,14 +185,13 @@ async function main() {
   // each is about half a megabyte and grows by a third as base64, and the
   // browser tokenises every byte of it before the page is interactive.
   //
-  // So the default is to leave them beside the file, where this build already
-  // writes them: COMPANION_FILE keeps /downloads/*.pdf an ordinary link, and
-  // the packer copies the PDFs into downloads/ next to index.html. Deployed,
-  // that is the same working button for a much smaller document.
+  // The site is published as this one file and nothing else, so the default is
+  // to carry them inside it: they live in the packed view for /shop/, at the end
+  // of the document, in front of nothing that has to paint.
   //
-  // --inline-pdfs restores the old behaviour, for handing someone a genuinely
-  // lone .html with no folder around it. Then they live in the packed view for
-  // /shop/, at the end of the document, in front of nothing that has to paint.
+  // --pdfs-alongside leaves them beside the file instead, for a host that also
+  // takes a folder: COMPANION_FILE keeps /downloads/*.pdf an ordinary link, and
+  // the packer copies the PDFs into downloads/ next to index.html.
   const pdfs = new Map();
   if (INLINE_PDFS && existsSync(DOWNLOADS_DIR)) {
     for (const name of await readdir(DOWNLOADS_DIR)) {
@@ -400,6 +400,7 @@ ${favicon}<link rel="manifest" href="/site.webmanifest">
       if (FF.initFilters) FF.initFilters();
       if (FF.initInci) FF.initInci();
       if (FF.initLab) FF.initLab();
+      if (FF.initPlay) FF.initPlay();
       if (FF.initCage) FF.initCage();
       // The currency selector is inside <main>, so a swap replaces it with a
       // fresh, unpopulated one — and the reader's chosen currency has to be
@@ -605,16 +606,6 @@ ${favicon}<link rel="manifest" href="/site.webmanifest">
     }
   }
 
-  // The photograph reader. Eleven megabytes that only load when somebody
-  // presses the camera button, so they sit beside the document, never in it.
-  const OCR_DIR = join(DIST, 'vendor/ocr');
-  if (existsSync(OCR_DIR)) {
-    await mkdir(join(OUT, 'vendor/ocr'), { recursive: true });
-    for (const name of await readdir(OCR_DIR)) {
-      await writeFile(join(OUT, 'vendor/ocr', name), await readFile(join(OCR_DIR, name)));
-    }
-    copied.push('vendor/ocr/');
-  }
 
   // dist/robots.txt points at a sitemap this build does not produce, and a
   // Sitemap: line for a file that 404s is worse than no line at all.
