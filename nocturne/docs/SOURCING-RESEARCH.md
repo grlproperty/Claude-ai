@@ -1,6 +1,6 @@
 # Sourcing research plan
 
-**Status:** no manufacturer or material supplier has been contacted, verified or approved. Nothing below is a supplier relationship.
+**Status (13 Dec 2026):** 15 research leads found by public web search are loaded into Headquarters → Manufacturers. They include Cape Town CMTs, a Durban belt maker, Portuguese footwear private-label makers, Italian bag intermediaries, the three material suppliers and a recycled-silver caster. Each is marked *Research lead*, with its source URL. No manufacturer or material supplier has been contacted, verified or approved. Nothing below is a supplier relationship.
 
 The names below are starting points for research. They are listed because the brief named them, or because they are trade bodies and directories that publish member lists. Each one must be checked on its current website before it goes into the Headquarters manufacturer database, with the URL recorded in the *Source* field.
 

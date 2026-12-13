@@ -7,7 +7,7 @@ export const LEGAL = {
     title: 'Privacy notice',
     sections: [
       ['Who we are', 'NOCTURNE is operated by [registered company name, registration number], [registered address], South Africa. Our Information Officer under the Protection of Personal Information Act (POPIA) is [name, contact email]. Where we serve people in the EU or UK, we will also comply with the GDPR / UK GDPR and will appoint a representative there if required.'],
-      ['What we collect, and why', `Newsletter: your email address, the consent wording you agreed to and when. Lawful basis: your consent.
+      ['What we collect, and why', `The NOCTURNE Circle (and newsletter): your email address, the consent wording you agreed to and when, your founding member number, and anything you chose to tell us: first name, country, interests, clothing and shoe sizes, and your answers to member votes. We use the optional answers only in aggregate, to decide what to make, in which sizes and in what quantities, so that less is overproduced. Lawful basis: your consent.
 
 Waitlist: your email address and the piece you asked about. Lawful basis: your consent.
 

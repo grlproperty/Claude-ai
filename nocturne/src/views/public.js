@@ -1,6 +1,7 @@
 import { html, raw, json, prose, fmtDate, money } from '../lib/html.js';
 import { layout, star, botFields } from './layout.js';
 import { CATEGORIES, COLLECTION, DEV_STATUSES } from '../data/collection.js';
+import { CIRCLE_INTERESTS, INTEREST_LABELS, CIRCLE_VOTE, CIRCLE_COUNTRIES, CLOTHING_SIZES, SHOE_SIZES, memberNo } from '../data/circle.js';
 
 export const img = (slug, n = 1) => `/img/products/${slug.replace(/^the-/, '')}-${n}.jpg`;
 const hasSecond = (slug) => slug !== 'the-fracture-jacket';
@@ -24,7 +25,7 @@ function newsletterForm(source, q = {}) {
     ${botFields()}<input type="hidden" name="source" value="${source}">
     <label class="sr" for="nl-email-${source}">Email address</label>
     <div class="newsletter__row"><input id="nl-email-${source}" type="email" name="email" placeholder="Email address" required autocomplete="email"><button type="submit">Join</button></div>
-    <label class="consent"><input type="checkbox" name="consent" value="1" required> I agree to receive NOCTURNE letters about the collection, the journal and the Forever House. I can unsubscribe at any time. See the <a href="/privacy">privacy notice</a>.</label>
+    <label class="consent"><input type="checkbox" name="consent" value="1" required> I agree to receive NOCTURNE letters and Circle invitations. I can leave at any time. See the <a href="/privacy">privacy notice</a>.</label>
   </form>`;
 }
 
@@ -97,9 +98,11 @@ export function home({ site, products, journal, q }) {
 
   <section class="signup" id="letters">
     ${star('star star--small')}
-    <h2 class="h-display">The NOCTURNE letters</h2>
-    <p>Early previews, design notes from the studio, and honest updates on how the collection is being made.</p>
+    <p class="kicker">For the bold, the conscious and the creative</p>
+    <h2 class="h-display">Join the NOCTURNE Circle</h2>
+    <p>A numbered founding membership. First sight of every sample, the studio letters, and the first chance to reserve — before anyone else.</p>
     ${newsletterForm('home', q)}
+    <p class="small"><a href="/circle">What membership means</a></p>
   </section>`;
   return layout({ site, path: '/', body, bodyClass: 'page-home' });
 }
@@ -158,6 +161,7 @@ export function product({ site, p, related, claims, q, commerce }) {
         <label class="sr" for="wl-email">Email address</label>
         <div class="newsletter__row"><input id="wl-email" type="email" name="email" placeholder="Email address" required autocomplete="email"><button type="submit">Notify me</button></div>
         <label class="consent"><input type="checkbox" name="consent" value="1" required> Email me about this piece. See the <a href="/privacy">privacy notice</a>.</label>
+        <p class="small">Members of the <a href="/circle">NOCTURNE Circle</a> are offered reservations first.</p>
       </form>` : ''}
 
       <div class="details">
@@ -356,4 +360,62 @@ export function passport({ site, ps, p }) {
 
 export function simple({ site, path, title, message, status }) {
   return layout({ site, path, title, body: html`<section class="page-head page-head--tall">${star('star star--small')}<p class="kicker">${status || ''}</p><h1 class="h-display">${title}</h1><p class="lede">${message}</p><p><a class="link-arrow" href="/">Return to NOCTURNE</a></p></section>` });
+}
+
+const sizeSel = (name, label, list) => html`<label>${label}<select name="${name}"><option value="">Prefer not to say</option>${list.map((v) => html`<option>${v}</option>`)}</select></label>`;
+
+export function circle({ site, q, members }) {
+  return layout({ site, path: '/circle', title: 'The NOCTURNE Circle', description: 'A numbered founding community for the bold, the conscious and the creative. First sight of every NOCTURNE sample and first access to reserve.', body: html`
+  <header class="page-head page-head--image" style="--hero-img:url('/img/editorial/texture-oxblood.jpg')">
+    ${star('star star--hero')}
+    <p class="kicker">The NOCTURNE Circle</p>
+    <h1 class="h-display">For the bold, the conscious<br>and the creative</h1>
+    <p class="lede">A small community around a house still being made. Every founding member holds a number, issued in the order they join.</p>
+    ${members > 0 ? html`<p class="small">${members} founding ${members === 1 ? 'member' : 'members'} so far.</p>` : ''}
+  </header>
+  <div class="essay wrap-narrow">
+    <h2>What members receive</h2>
+    <ul class="services services--compact">
+      <li><h3>First sight</h3><p>Every piece as it is sampled — fittings, failures and revisions included. Members see the collection become real before anyone else.</p></li>
+      <li><h3>First to reserve</h3><p>When a piece is ready, members can reserve it before it is offered publicly. Production is small because we make only what we expect to sell, not to create artificial scarcity.</p></li>
+      <li><h3>A voice in the studio</h3><p>We put real open decisions to members — colours, details, what to make next. The studio makes the final call and tells you why.</p></li>
+      <li><h3>The studio letters</h3><p>Material research, supplier visits and the decisions we make against things, written plainly.</p></li>
+      <li><h3>Invitations</h3><p>Sample try-ons, studio evenings and Forever House repair sessions, when and where we hold them.</p></li>
+      <li><h3>Your number, for good</h3><p>Founding numbers are never reissued. When pieces carry digital passports, members' numbers will be recognised there.</p></li>
+    </ul>
+    <h2 id="join">Join</h2>
+    ${q.ok ? html`<p class="notice notice--ok" role="status">${q.ok}</p>` : q.err ? html`<p class="notice notice--err" role="alert">${q.err}</p>` : ''}
+    <form class="form" method="post" action="/circle">
+      ${botFields()}<input type="hidden" name="source" value="circle">
+      <label>Email<input type="email" name="email" required autocomplete="email" maxlength="254"></label>
+      <label>First name <span class="small">(optional)</span><input name="first_name" autocomplete="given-name" maxlength="60"></label>
+      <label>Country<select name="country"><option value="">Prefer not to say</option>${CIRCLE_COUNTRIES.map((c) => html`<option>${c}</option>`)}</select></label>
+      <fieldset class="form__group"><legend>What draws you to NOCTURNE? <span class="small">(optional)</span></legend>
+        ${CIRCLE_INTERESTS.map((i) => html`<label class="consent"><input type="checkbox" name="interests" value="${i}"> ${INTEREST_LABELS[i]}</label>`)}</fieldset>
+      <div class="form__pair">${sizeSel('size_clothing', 'Clothing size', CLOTHING_SIZES)}${sizeSel('size_shoe', 'Shoe size (EU)', SHOE_SIZES)}</div>
+      <p class="small">Sizes are optional. They help us decide how many of each size to make, so less is wasted.</p>
+      <fieldset class="form__group vote"><legend>Your first vote — ${CIRCLE_VOTE.question}</legend>
+        ${CIRCLE_VOTE.options.map((o) => html`<label class="consent"><input type="radio" name="vote" value="${o}"> <span class="swatch__chip" style="background:${CIRCLE_VOTE.hex[o]}"></span> ${o}</label>`)}
+        <p class="small">Your vote informs the decision; the studio makes the final call and will share the result.</p></fieldset>
+      <label class="consent"><input type="checkbox" name="consent" value="1" required> I agree to receive NOCTURNE letters and Circle invitations, and for NOCTURNE to keep my answers to plan production. I can leave at any time. See the <a href="/privacy">privacy notice</a>.</label>
+      <button type="submit">Join the Circle</button>
+    </form>
+    <p class="small">Membership is free. Joining reserves nothing and asks for no payment.</p>
+  </div>`});
+}
+
+export function circleWelcome({ site, n, pending }) {
+  return layout({ site, path: '/circle/welcome', title: 'Welcome to the Circle', body: html`
+  <section class="page-head page-head--tall member">
+    <div class="member-card" aria-label="Founding member card">
+      ${star('star star--hero')}
+      <p class="member-card__brand">NOCTURNE</p>
+      <p class="kicker">The Circle · Founding member</p>
+      <p class="member-card__no">${memberNo(n)}</p>
+      <p class="tagline">Design with intention. Made to remain.</p>
+    </div>
+    <h1 class="h-display">Welcome to the Circle</h1>
+    <p class="lede">${pending ? 'Please confirm your membership from the email we have just sent. ' : ''}Your first letter will follow when there is something real to show you.</p>
+    <p><a class="link-arrow" href="/collection">See Collection 001 in development</a></p>
+  </section>`});
 }

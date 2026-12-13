@@ -14,7 +14,7 @@ const SIMPLE_STATES = ['Not started', 'In progress', 'Passed', 'Failed', 'Not ap
 
 const NAV = [
   ['/admin', 'Dashboard'], ['/admin/products', 'Products'], ['/admin/manufacturers', 'Manufacturers'], ['/admin/enquiries', 'Enquiries'],
-  ['/admin/quotes', 'Quotes'], ['/admin/costing', 'Costing'], ['/admin/documents', 'Documents'], ['/admin/tasks', 'Tasks'],
+  ['/admin/quotes', 'Quotes'], ['/admin/demand', 'Demand'], ['/admin/costing', 'Costing'], ['/admin/documents', 'Documents'], ['/admin/tasks', 'Tasks'],
   ['/admin/sustainability', 'Sustainability'], ['/admin/journal', 'Journal'], ['/admin/audience', 'Audience'], ['/admin/settings', 'Settings'],
 ];
 
@@ -448,8 +448,8 @@ export function audience(ctx) {
   <section class="panel"><h2>Messages (${messages.length})</h2><table class="tbl"><thead><tr><th>Received</th><th>Topic</th><th>From</th><th>Message</th><th>Status</th></tr></thead><tbody>
   ${messages.map((m) => html`<tr><td>${m.created_at}</td><td>${m.topic}</td><td>${m.name} &lt;${m.email}&gt;${m.organisation ? html`<br><small>${m.organisation}</small>` : ''}</td><td class="pre">${m.body}</td>
   <td><form method="post" action="/admin/messages/${m.id}" class="auto-submit">${csrfField(csrf)}${sel('status', ['New', 'Replied', 'Archived'], m.status)}<noscript><button>Save</button></noscript></form></td></tr>`)}</tbody></table></section>
-  ${full ? html`<section class="panel"><h2>Newsletter (${subs.filter((s) => !s.unsubscribed_at).length} active)</h2><a href="/admin/audience/subscribers.csv">Export CSV</a>
-  <table class="tbl"><thead><tr><th>Email</th><th>Consented</th><th>Confirmed</th><th>Source</th><th>Unsubscribed</th></tr></thead><tbody>${subs.map((s) => html`<tr><td>${s.email}</td><td>${s.consent_at}</td><td>${s.confirmed_at ?? 'Pending'}</td><td>${s.source}</td><td>${s.unsubscribed_at ?? ''}</td></tr>`)}</tbody></table></section>
+  ${full ? html`<section class="panel"><h2>Circle members (${subs.filter((s) => !s.unsubscribed_at).length} active)</h2><a href="/admin/audience/subscribers.csv">Export CSV</a>
+  <table class="tbl"><thead><tr><th>Nº</th><th>Email</th><th>Country</th><th>Consented</th><th>Confirmed</th><th>Source</th><th>Unsubscribed</th></tr></thead><tbody>${subs.map((s) => html`<tr><td>${s.member_no ?? ''}</td><td>${s.email}</td><td>${s.country ?? ''}</td><td>${s.consent_at}</td><td>${s.confirmed_at ?? 'Pending'}</td><td>${s.source}</td><td>${s.unsubscribed_at ?? ''}</td></tr>`)}</tbody></table></section>
   <section class="panel"><h2>Waitlists (${waitlist.length})</h2><table class="tbl"><thead><tr><th>Style</th><th>Email</th><th>Joined</th></tr></thead><tbody>${waitlist.map((w) => html`<tr><td>${w.code}</td><td>${w.email}</td><td>${w.created_at}</td></tr>`)}</tbody></table></section>` : html`<p class="muted">Subscriber and waitlist lists are visible to owners and admins.</p>`}`});
 }
 
@@ -480,4 +480,29 @@ export function settingsPage(ctx) {
     <p class="muted">Roles: owners manage accounts and commerce; owners and admins approve enquiries, see subscriber lists and delete documents; editors edit records and draft enquiries; viewers read only.</p></section>` : ''}
   <section class="panel"><h2>Change your password</h2><form method="post" action="/admin/password" class="inline-form">${csrfField(csrf)}
     ${field('Current password', 'current', '', 'password', 'required autocomplete="current-password"')}${field('New password', 'password', '', 'password', 'required minlength="12" autocomplete="new-password"')}<button>Change password</button></form></section>`});
+}
+
+export function demandPage(ctx) {
+  const { styles, members, countries, interests, sizes, votes, conv, vote } = ctx;
+  const bar = (n, max) => html`<span class="bar"><span style="width:${max ? Math.round((n / max) * 100) : 0}%"></span></span>`;
+  const tally = (rows) => { const max = Math.max(0, ...rows.map((r) => r[1])); return rows.length ? html`<table class="tbl"><tbody>${rows.map(([k, n]) => html`<tr><td>${k}</td><td class="num">${n}</td><td>${bar(n, max)}</td></tr>`)}</tbody></table>` : html`<p class="muted">No answers yet.</p>`; };
+  return adminLayout({ ...ctx, title: 'Demand', body: html`
+  <header class="head"><h1>Demand and viability</h1><p class="muted">What the Circle and the waitlists say, set against each style's break-even. Use it to decide which styles to make first, and how many.</p></header>
+  <section class="kpis"><div><span>${members}</span>Active Circle members</div><div><span>${styles.reduce((s, r) => s + r.waitlist, 0)}</span>Waitlist sign-ups</div><div><span>${styles.filter((r) => r.signal === 'Ahead of break-even').length}</span>Styles with demand above break-even</div></section>
+  <section class="panel"><h2>Viability gate, by style</h2>
+  <form class="filters" method="get"><label>Assumed waitlist-to-order conversion (%)<input type="number" name="conv" min="1" max="100" value="${conv}"></label><button>Recalculate</button></form>
+  <table class="tbl"><thead><tr><th>Style</th><th>Waitlist</th><th>Circle interest in category</th><th>Expected orders at ${conv}%</th><th>Break-even (latest costing)</th><th>Signal</th></tr></thead><tbody>
+  ${styles.map((r) => html`<tr><td><a href="/admin/products/${r.id}">${r.code}</a> ${r.name}</td><td class="num">${r.waitlist}</td><td class="num">${r.interest}</td><td class="num">${r.expected}</td>
+    <td>${r.breakEven != null ? html`${r.breakEven} units <small>(${r.costingName})</small>` : html`<a href="/admin/costing?product=${r.id}">Cost it</a>`}</td><td><span class="pill pill--${r.signal.toLowerCase().replace(/[^a-z]+/g, '-')}">${r.signal}</span></td></tr>`)}
+  </tbody></table>
+  <p class="muted">The conversion rate is your assumption, not data. Treat a waitlist as a signal, never as orders. Produce a style only when expected orders reach break-even, or when you choose to carry the loss deliberately.</p></section>
+  <div class="cols">
+    <section class="panel"><h2>${vote.question}</h2>${tally(votes)}<p class="muted">Members were told the studio makes the final call. Tell them the result in the next letter.</p></section>
+    <section class="panel"><h2>Interests</h2>${tally(interests)}</section>
+  </div>
+  <div class="cols">
+    <section class="panel"><h2>Clothing sizes</h2>${tally(sizes.clothing)}</section>
+    <section class="panel"><h2>Shoe sizes (EU)</h2>${tally(sizes.shoe)}</section>
+    <section class="panel"><h2>Countries</h2>${tally(countries)}</section>
+  </div>`});
 }

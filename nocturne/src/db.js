@@ -6,6 +6,7 @@ import { mkdirSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { PRODUCTS, TESTS_BY_CATEGORY, TECH_PACK_SECTIONS } from './data/collection.js';
 import { JOURNAL_SEED } from './data/journal.js';
+import { LEADS } from './data/leads.js';
 
 const SCHEMA = `
 CREATE TABLE IF NOT EXISTS users (
@@ -145,8 +146,19 @@ export function openDb(file) {
   const db = new DatabaseSync(file);
   db.exec('PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON; PRAGMA busy_timeout = 5000;');
   db.exec(SCHEMA);
+  migrate(db);
   seed(db);
   return db;
+}
+
+// Additive migrations for databases created by earlier versions.
+function migrate(db) {
+  const cols = (t) => new Set(db.prepare(`PRAGMA table_info(${t})`).all().map((c) => c.name));
+  const sub = cols('subscribers');
+  for (const [c, type] of [['member_no', 'INTEGER'], ['country', 'TEXT'], ['interests', 'TEXT'], ['sizes', 'TEXT'], ['first_name', 'TEXT']]) {
+    if (!sub.has(c)) db.exec(`ALTER TABLE subscribers ADD COLUMN ${c} ${type}`);
+  }
+  db.exec('CREATE UNIQUE INDEX IF NOT EXISTS subscribers_member_no ON subscribers(member_no)');
 }
 
 function seed(db) {
@@ -172,6 +184,15 @@ function seed(db) {
     });
     seedTasks(db);
     seedClaims(db);
+  }
+  if (!getSetting(db, 'leads_seeded')) {
+    if (db.prepare('SELECT COUNT(*) c FROM manufacturers').get().c === 0) {
+      for (const l of LEADS) {
+        const keys = Object.keys(l);
+        db.prepare(`INSERT INTO manufacturers (${keys.join(',')}) VALUES (${keys.map(() => '?').join(',')})`).run(...keys.map((k) => l[k]));
+      }
+    }
+    setSetting(db, 'leads_seeded', '1');
   }
   if (db.prepare('SELECT COUNT(*) c FROM journal').get().c === 0) {
     const ins = db.prepare('INSERT INTO journal (slug, title, kicker, excerpt, body, image, published, published_at) VALUES (?,?,?,?,?,?,?,?)');

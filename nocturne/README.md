@@ -11,14 +11,14 @@ cd nocturne
 npm install
 npm run create-admin -- you@example.com "Your Name"   # first owner account; prompts for a password
 npm start                                            # http://localhost:3000
-npm test                                             # 25 tests
+npm test                                             # 27 tests
 ```
 
 Requires Node 22.13 or newer, which includes the built-in SQLite driver.
 
 ## What is built and working
 
-**Public site:** home, Collection 001 index, product pages for all 13 styles, The World of NOCTURNE, Responsibility, Forever House, Journal (index and entries), About, Contact, Privacy, Cookies, Terms, Shipping & returns, digital product passports (`/passport/:serial`), `sitemap.xml`, `robots.txt` and `healthz`.
+**Public site:** home, the NOCTURNE Circle (numbered founding membership, with optional interests, sizes and a member vote), Collection 001 index, product pages for all 13 styles, The World of NOCTURNE, Responsibility, Forever House, Journal (index and entries), About, Contact, Privacy, Cookies, Terms, Shipping & returns, digital product passports (`/passport/:serial`), `sitemap.xml`, `robots.txt` and `healthz`.
 
 - Every product page shows its development stage, labels its images as concept renders, and labels its materials as awaiting sourcing and its measurements as targets.
 - It shows "Price to be announced" until a price is entered and ticked as confirmed.
@@ -31,6 +31,7 @@ Requires Node 22.13 or newer, which includes the built-in SQLite driver.
 | --- | --- |
 | Dashboard | Collection pipeline, per-style status, key figures, tasks, enquiries, deadlines, costing and documentation overview |
 | Products | Record for each of the 13 styles. 15-step development stage; sample, fit, testing, approval and production status; full editable spec; 20-section tech-pack checklist with linked documents; downloadable tech-pack summary; bill of materials (estimates and written quotes kept separate, vegan status per component); quality tests per category; sustainability record; claims; documents; costings; quotations; passports with QR codes |
+| Demand | Circle size, interests, size curves, member vote tally, and a viability gate per style that compares waitlist demand (at a conversion rate you set) with the latest costed break-even |
 | Manufacturers | Searchable and filterable by country, category, MOQ, vegan and recycled capability, and verification status. Weighted scoring from the brief (25/25/20/15/10/5). Disqualification overrides any score. A lead cannot be approved until it is verified. Records the source of every lead, a conversation log, quotes and certificates |
 | Enquiries | 11 templates: initial enquiry, sampling, tech-pack submission, MOQ, pricing, materials, certification, vegan verification, ethics questionnaire, production heads of terms, QC agreement. Each draft is filled in from the manufacturer and product records. Workflow: **Draft → Awaiting approval → Approved (owner/admin only) → Sent**. Editing a draft that is awaiting approval sends it back to Draft. A draft with an unfilled `{{placeholder}}` cannot be submitted. Nothing is sent automatically |
 | Quotes | Side-by-side comparison by style and type. Written quotations and estimates are labelled differently |
@@ -116,7 +117,7 @@ src/data/             collection (13 styles), enquiry templates, journal, legal 
 src/views/            public and admin HTML (escaped by default via html``)
 public/               CSS, JS (costing.mjs is shared with the server), fonts, images
 scripts/              create-admin, backup
-docs/                 strategy, supplier code of conduct, sourcing research plan
+docs/                 strategy, launch playbook, supplier code of conduct, sourcing research plan
 test/                 node:test suites
 ```
 

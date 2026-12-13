@@ -9,6 +9,7 @@ const NAV = [
   ['/responsibility', 'Responsibility'],
   ['/forever-house', 'Forever House'],
   ['/journal', 'Journal'],
+  ['/circle', 'The Circle'],
 ];
 
 export function layout({ title, description, path = '/', body, bodyClass = '', image, site }) {
@@ -52,7 +53,7 @@ export function layout({ title, description, path = '/', body, bodyClass = '', i
     <p class="tagline">Design with intention. Made to remain.</p>
   </div>
   <div class="footer__cols">
-    <div><h2>House</h2><ul><li><a href="/about">About</a></li><li><a href="/world">The World of NOCTURNE</a></li><li><a href="/journal">Journal</a></li><li><a href="/contact">Contact</a></li></ul></div>
+    <div><h2>House</h2><ul><li><a href="/about">About</a></li><li><a href="/world">The World of NOCTURNE</a></li><li><a href="/journal">Journal</a></li><li><a href="/circle">The Circle</a></li><li><a href="/contact">Contact</a></li></ul></div>
     <div><h2>Care</h2><ul><li><a href="/responsibility">Responsibility</a></li><li><a href="/forever-house">Forever House</a></li><li><a href="/shipping-returns">Shipping &amp; returns</a></li><li><a href="/passport/SPECIMEN-0001">Product passports</a></li></ul></div>
     <div><h2>Legal</h2><ul><li><a href="/privacy">Privacy</a></li><li><a href="/cookies">Cookies</a></li><li><a href="/terms">Terms</a></li></ul></div>
   </div>

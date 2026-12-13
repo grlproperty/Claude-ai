@@ -10,6 +10,7 @@ import { json as parseJson } from './lib/html.js';
 import { emailConfig, emailConfigured, emailStatus, sendEmail } from './lib/email.js';
 import { TEMPLATES, fillTemplate, unfilled, categoryParagraph } from './data/templates.js';
 import { CATEGORIES, TESTS_BY_CATEGORY } from './data/collection.js';
+import { CIRCLE_INTERESTS, INTEREST_LABELS, CIRCLE_VOTE, CIRCLE_COUNTRIES, CLOTHING_SIZES, SHOE_SIZES } from './data/circle.js';
 import { LEGAL } from './data/legal.js';
 import { compute } from '../public/js/costing.mjs';
 import * as P from './views/public.js';
@@ -131,24 +132,44 @@ export function createApp({ dbFile = process.env.DATABASE_FILE || join(ROOT, 'st
     return fn();
   };
 
-  app.post('/newsletter', (req, res) => publicForm(req, res, '/', async () => {
-      const email = clean(req.body.email, 254).toLowerCase();
-      if (!isEmail(email) || req.body.consent !== '1') return back(res, '/?m=invalid#letters');
+  // Joining the Circle = subscribing to the letters, plus optional preferences.
+  // Founding numbers are issued strictly in order of joining and never reused.
+  const joinCircle = (req, res) => {
+    const from = req.path === '/circle' ? '/circle' : '/';
+    const anchor = from === '/' ? '#letters' : '#join';
+    return publicForm(req, res, from, async () => {
+      const b = req.body;
+      const email = clean(b.email, 254).toLowerCase();
+      if (!isEmail(email) || b.consent !== '1') return back(res, `${from}?m=invalid${anchor}`);
       const existing = db.prepare('SELECT * FROM subscribers WHERE email = ?').get(email);
-      if (existing && !existing.unsubscribed_at) return back(res, '/?m=already-subscribed#letters');
+      if (existing && !existing.unsubscribed_at) return back(res, `${from}?m=already-subscribed${anchor}`);
       const tk = token(24);
-      const consent = 'I agree to receive NOCTURNE letters about the collection, the journal and the Forever House. I can unsubscribe at any time.';
-      db.prepare(`INSERT INTO subscribers (email, consent_text, consent_at, token, source) VALUES (?,?,datetime('now'),?,?)
-        ON CONFLICT(email) DO UPDATE SET consent_text = excluded.consent_text, consent_at = excluded.consent_at, unsubscribed_at = NULL, confirmed_at = NULL, token = excluded.token`)
-        .run(email, consent, tk, clean(req.body.source, 40) || 'site');
+      const interests = [].concat(b.interests || []).filter((i) => CIRCLE_INTERESTS.includes(i));
+      const vote = CIRCLE_VOTE.options.includes(b.vote) ? b.vote : null;
+      const sizes = { clothing: CLOTHING_SIZES.includes(b.size_clothing) ? b.size_clothing : null, shoe: SHOE_SIZES.includes(b.size_shoe) ? b.size_shoe : null };
+      const prefs = JSON.stringify({ interests, vote });
+      const consent = 'I agree to receive NOCTURNE letters about the collection, the journal and the Forever House, and to be contacted as a member of the NOCTURNE Circle. I can unsubscribe at any time.';
+      const memberNo = existing?.member_no ?? (db.prepare('SELECT COALESCE(MAX(member_no), 0) + 1 n FROM subscribers').get().n);
+      db.prepare(`INSERT INTO subscribers (email, consent_text, consent_at, token, source, member_no, first_name, country, interests, sizes) VALUES (?,?,datetime('now'),?,?,?,?,?,?,?)
+        ON CONFLICT(email) DO UPDATE SET consent_text = excluded.consent_text, consent_at = excluded.consent_at, unsubscribed_at = NULL, confirmed_at = NULL, token = excluded.token,
+        first_name = excluded.first_name, country = excluded.country, interests = excluded.interests, sizes = excluded.sizes`)
+        .run(email, consent, tk, clean(b.source, 40) || from.slice(1) || 'home', memberNo, clean(b.first_name, 60) || null, CIRCLE_COUNTRIES.includes(b.country) ? b.country : null, prefs, JSON.stringify(sizes));
       if (emailConfigured(mail) && site.baseUrl) {
         try {
-          await sendEmail(mail, { to: email, subject: 'Confirm your NOCTURNE letters', text: `Please confirm your subscription:\n${site.baseUrl}/newsletter/confirm?token=${tk}\n\nIf you did not ask for this, ignore this email.\n\nUnsubscribe at any time: ${site.baseUrl}/newsletter/unsubscribe?token=${tk}` });
-          return back(res, '/?m=subscribe-confirm#letters');
+          await sendEmail(mail, { to: email, subject: `NOCTURNE Circle — founding member Nº ${String(memberNo).padStart(4, '0')}`, text: `Welcome to the NOCTURNE Circle.\n\nYour founding number is Nº ${String(memberNo).padStart(4, '0')}.\n\nPlease confirm your membership:\n${site.baseUrl}/newsletter/confirm?token=${tk}\n\nIf you did not ask for this, ignore this email.\nLeave at any time: ${site.baseUrl}/newsletter/unsubscribe?token=${tk}` });
         } catch (e) { console.error('confirmation email failed', e.message); }
       }
-      back(res, '/?m=subscribed#letters');
-  }));
+      back(res, `/circle/welcome?n=${memberNo}`);
+    });
+  };
+  app.post('/newsletter', joinCircle);
+  app.post('/circle', joinCircle);
+  app.get('/circle', (req, res) => res.send(String(P.circle({ site, q: pq(req), members: db.prepare('SELECT COUNT(*) c FROM subscribers WHERE unsubscribed_at IS NULL').get().c }))));
+  app.get('/circle/welcome', (req, res, next) => {
+    const n = Number(req.query.n);
+    if (!Number.isInteger(n) || n < 1 || !db.prepare('SELECT 1 FROM subscribers WHERE member_no = ?').get(n)) return next();
+    res.send(String(P.circleWelcome({ site, n, pending: emailConfigured(mail) && !!site.baseUrl })));
+  });
   const tokenPage = (action, title, label) => (req, res) => {
     const s = db.prepare('SELECT * FROM subscribers WHERE token = ?').get(String(req.query.token || ''));
     if (!s) return res.status(404).send(String(P.simple({ site, path: req.path, title: 'Link not recognised', message: 'This link is not valid or has expired.' })));
@@ -188,7 +209,7 @@ export function createApp({ dbFile = process.env.DATABASE_FILE || join(ROOT, 'st
 
   app.get('/robots.txt', (req, res) => res.type('text/plain').send(`User-agent: *\nDisallow: /admin\nAllow: /\n${site.baseUrl ? `Sitemap: ${site.baseUrl}/sitemap.xml\n` : ''}`));
   app.get('/sitemap.xml', (req, res) => {
-    const urls = ['/', '/collection', '/world', '/responsibility', '/forever-house', '/journal', '/about', '/contact', '/privacy', '/terms',
+    const urls = ['/', '/collection', '/circle', '/world', '/responsibility', '/forever-house', '/journal', '/about', '/contact', '/privacy', '/terms',
       ...publicProducts().map((p) => `/collection/${p.slug}`), ...publishedPosts().map((j) => `/journal/${j.slug}`)];
     res.type('application/xml').send(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls.map((u) => `<url><loc>${site.baseUrl}${u}</loc></url>`).join('')}</urlset>`);
   });
@@ -491,6 +512,31 @@ export function createApp({ dbFile = process.env.DATABASE_FILE || join(ROOT, 'st
     res.send(String(A.quotesCompare(ctx(req, { quotes: quotesFor(where.length ? 'WHERE ' + where.join(' AND ') : '', ...args), products: db.prepare('SELECT id, code, name FROM products ORDER BY sort').all() }))));
   });
 
+  // ---------- admin: demand ----------
+  admin.get('/demand', (req, res) => {
+    const conv = Math.min(100, Math.max(1, Number(req.query.conv) || 20));
+    const subs = db.prepare('SELECT country, interests, sizes FROM subscribers WHERE unsubscribed_at IS NULL').all();
+    const count = (vals, order) => { const m = new Map(); for (const v of vals) if (v) m.set(v, (m.get(v) || 0) + 1);
+      return [...m.entries()].sort((a, b) => order ? order.indexOf(a[0]) - order.indexOf(b[0]) : b[1] - a[1]); };
+    const prefs = subs.map((s) => ({ ...(parseJson(s.interests) || {}), sizes: parseJson(s.sizes) || {} }));
+    const interestCount = (cat) => prefs.filter((p) => (p.interests || []).includes(cat)).length;
+    const latest = db.prepare('SELECT name, inputs FROM costings WHERE product_id = ? ORDER BY created_at DESC, id DESC LIMIT 1');
+    const styles = db.prepare('SELECT p.id, p.code, p.name, p.category, (SELECT COUNT(*) FROM waitlist w WHERE w.product_id = p.id) waitlist FROM products p ORDER BY sort').all().map((r) => {
+      const c = latest.get(r.id);
+      const breakEven = c ? parseJson(c.inputs)?._result?.breakEven ?? null : null;
+      const expected = Math.floor(r.waitlist * conv / 100);
+      const signal = breakEven == null ? (c ? 'Not viable at costed price' : 'Not costed') : expected >= breakEven ? 'Ahead of break-even' : 'Below break-even';
+      return { ...r, interest: interestCount(r.category), expected, breakEven, costingName: c?.name, signal };
+    });
+    res.send(String(A.demandPage(ctx(req, {
+      conv, styles, members: subs.length, vote: CIRCLE_VOTE,
+      countries: count(subs.map((s) => s.country)),
+      interests: CIRCLE_INTERESTS.map((i) => [INTEREST_LABELS[i], interestCount(i)]),
+      votes: CIRCLE_VOTE.options.map((o) => [o, prefs.filter((p) => p.vote === o).length]),
+      sizes: { clothing: count(prefs.map((p) => p.sizes.clothing), CLOTHING_SIZES), shoe: count(prefs.map((p) => p.sizes.shoe), SHOE_SIZES) },
+    }))));
+  });
+
   // ---------- admin: enquiries ----------
   const enquiry = (id) => db.prepare(`SELECT e.*, m.name manufacturer_name, p.code product_code, u.name approver_name FROM enquiries e LEFT JOIN manufacturers m ON m.id = e.manufacturer_id
     LEFT JOIN products p ON p.id = e.product_id LEFT JOIN users u ON u.id = e.approved_by WHERE e.id = ?`).get(Number(id));
@@ -700,10 +746,10 @@ export function createApp({ dbFile = process.env.DATABASE_FILE || join(ROOT, 'st
     back(res, '/admin/audience');
   });
   admin.get('/audience/subscribers.csv', manager, (req, res) => {
-    const rows = db.prepare('SELECT email, consent_at, confirmed_at, source FROM subscribers WHERE unsubscribed_at IS NULL ORDER BY consent_at').all();
+    const rows = db.prepare('SELECT member_no, email, first_name, country, consent_at, confirmed_at, source FROM subscribers WHERE unsubscribed_at IS NULL ORDER BY member_no').all();
     const cell = (v) => { const s = String(v ?? ''); return `"${(/^[=+\-@]/.test(s) ? "'" + s : s).replace(/"/g, '""')}"`; };
     audit(db, req.user.id, 'subscribers_exported', 'subscribers', null, `${rows.length} rows`);
-    res.type('text/csv').set('Content-Disposition', 'attachment; filename="nocturne-subscribers.csv"').send(['email,consent_at,confirmed_at,source', ...rows.map((r) => [r.email, r.consent_at, r.confirmed_at, r.source].map(cell).join(','))].join('\n'));
+    res.type('text/csv').set('Content-Disposition', 'attachment; filename="nocturne-subscribers.csv"').send(['member_no,email,first_name,country,consent_at,confirmed_at,source', ...rows.map((r) => [r.member_no, r.email, r.first_name, r.country, r.consent_at, r.confirmed_at, r.source].map(cell).join(','))].join('\n'));
   });
   admin.get('/settings', (req, res) => res.send(String(A.settingsPage(ctx(req, {
     settings: Object.fromEntries(db.prepare('SELECT key, value FROM settings').all().map((r) => [r.key, r.value])),

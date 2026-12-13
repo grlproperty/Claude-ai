@@ -77,3 +77,9 @@ meter { width: 70px; vertical-align: middle; }
 .login h1 { letter-spacing: .3em; font-size: 1.6rem; } .login h1 small { display: block; letter-spacing: .1em; font-size: .75rem; color: var(--bronze); text-transform: uppercase; font-family: 'Jost', sans-serif; }
 .login form { display: grid; gap: .9rem; text-align: left; margin-top: 1.4rem; }
 @media (max-width: 900px) { body { grid-template-columns: 1fr; } .side { position: static; height: auto; } .calc { grid-template-columns: 1fr; } .calc__out { position: static; } }
+
+.bar { display: inline-block; width: 120px; height: 6px; background: #efe7dd; border-radius: 3px; vertical-align: middle; }
+.bar span { display: block; height: 100%; background: var(--bronze); border-radius: 3px; }
+.num { text-align: right; font-variant-numeric: tabular-nums; }
+.pill--ahead-of-break-even { background: #dcebdf; color: var(--ok); }
+.pill--below-break-even { background: #f6ead9; color: #7a5528; }

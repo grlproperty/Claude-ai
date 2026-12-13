@@ -50,7 +50,7 @@ const formTime = () => String(Date.now() - 5000);
 
 test('every public page renders', async () => {
   const c = client();
-  for (const p of ['/', '/collection', '/world', '/responsibility', '/forever-house', '/journal', '/about', '/contact', '/privacy', '/cookies', '/terms', '/shipping-returns', '/passport/SPECIMEN-0001', '/sitemap.xml', '/robots.txt', '/healthz']) {
+  for (const p of ['/', '/circle', '/collection', '/world', '/responsibility', '/forever-house', '/journal', '/about', '/contact', '/privacy', '/cookies', '/terms', '/shipping-returns', '/passport/SPECIMEN-0001', '/sitemap.xml', '/robots.txt', '/healthz']) {
     const r = await c.req(p);
     assert.equal(r.status, 200, p);
   }
@@ -199,7 +199,7 @@ test('newsletter needs consent, drops bots, stores consent record', async () => 
   await c.req('/newsletter', { method: 'POST', form: { email: 'bot@b.co', consent: '1', website: 'spam', t: formTime() } });
   assert.equal(db.prepare("SELECT COUNT(*) c FROM subscribers WHERE email = 'bot@b.co'").get().c, 0);
   const r = await c.req('/newsletter', { method: 'POST', form: { email: 'Reader@Example.com', consent: '1', t: formTime(), source: 'home' } });
-  assert.equal(r.location, '/?m=subscribed#letters');
+  assert.match(r.location, /^\/circle\/welcome\?n=\d+$/);
   const s = db.prepare("SELECT * FROM subscribers WHERE email = 'reader@example.com'").get();
   assert.ok(s.consent_text && s.consent_at);
   const un = await c.req('/newsletter/unsubscribe', { method: 'POST', form: { token: s.token } });
@@ -239,4 +239,32 @@ test('costing saves and recomputes server-side; QR code renders', async () => {
   const ps = db.prepare('SELECT id FROM passports').get();
   const qr = await c.req(`/admin/passports/${ps.id}/qr.svg`);
   assert.match(qr.text, /<svg/);
+});
+
+test('Circle: numbered founding membership, preferences feed the demand view', async () => {
+  const c = client();
+  const join = (email, extra = {}) => c.req('/circle', { method: 'POST', form: { email, consent: '1', t: formTime(), ...extra } });
+  const a = await join('one@circle.co', { country: 'South Africa', interests: 'handbags', size_clothing: 'EU38', size_shoe: '38', vote: 'Espresso' });
+  const b = await join('two@circle.co', { vote: 'Espresso', interests: 'not-a-real-interest' });
+  const na = Number(a.location.split('=')[1]), nb = Number(b.location.split('=')[1]);
+  assert.equal(nb, na + 1, 'numbers are sequential');
+  assert.match((await c.req(a.location)).text, new RegExp(`Nº ${String(na).padStart(4, '0')}`));
+  assert.equal((await c.req('/circle/welcome?n=99999')).status, 404);
+  const again = await join('one@circle.co');
+  assert.match(again.location, /already-subscribed/);
+  const owner = await login('owner@test.local');
+  const d = await owner.req('/admin/demand');
+  assert.equal(d.status, 200);
+  assert.match(d.text, /Charcoal or Espresso/);
+  assert.match(d.text, /<td>Espresso<\/td><td class="num">2<\/td>/);
+});
+
+test('research leads are seeded unverified, with a source', () => {
+  const rows = db.prepare('SELECT * FROM manufacturers').all();
+  assert.ok(rows.length >= 10);
+  for (const m of rows.filter((r) => r.evidence?.startsWith('Found by web search'))) {
+    assert.equal(m.verification, 'Research lead');
+    assert.notEqual(m.decision, 'Approved');
+    assert.ok(m.source);
+  }
 });
