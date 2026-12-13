@@ -268,3 +268,13 @@ test('research leads are seeded unverified, with a source', () => {
     assert.ok(m.source);
   }
 });
+
+test('Cape Town enquiries load as unsendable drafts until completed and approved', () => {
+  const rows = db.prepare("SELECT e.*, m.name FROM enquiries e JOIN manufacturers m ON m.id = e.manufacturer_id WHERE e.subject LIKE '%NOCTURNE%' AND m.city LIKE '%Cape Town%'").all();
+  assert.equal(rows.length, 4);
+  for (const e of rows) {
+    assert.equal(e.status, 'Draft');
+    assert.equal(e.to_email, null);
+    assert.match(e.body, /\{\{sender_name\}\}/);
+  }
+});

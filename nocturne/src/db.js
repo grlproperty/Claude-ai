@@ -7,6 +7,7 @@ import { dirname } from 'node:path';
 import { PRODUCTS, TESTS_BY_CATEGORY, TECH_PACK_SECTIONS } from './data/collection.js';
 import { JOURNAL_SEED } from './data/journal.js';
 import { LEADS } from './data/leads.js';
+import { CAPE_TOWN_DRAFTS } from './data/drafts.js';
 
 const SCHEMA = `
 CREATE TABLE IF NOT EXISTS users (
@@ -193,6 +194,16 @@ function seed(db) {
       }
     }
     setSetting(db, 'leads_seeded', '1');
+  }
+  if (!getSetting(db, 'cape_town_drafts_seeded')) {
+    const m = db.prepare('SELECT id FROM manufacturers WHERE name = ?');
+    const p = db.prepare('SELECT id FROM products WHERE code = ?');
+    const ins = db.prepare("INSERT INTO enquiries (manufacturer_id, product_id, template, subject, body, attachments, status) VALUES (?,?,'initial',?,?,'[]','Draft')");
+    for (const d of CAPE_TOWN_DRAFTS) {
+      const mid = m.get(d.manufacturer)?.id;
+      if (mid) ins.run(mid, p.get(d.product)?.id ?? null, d.subject, d.body);
+    }
+    setSetting(db, 'cape_town_drafts_seeded', '1');
   }
   if (db.prepare('SELECT COUNT(*) c FROM journal').get().c === 0) {
     const ins = db.prepare('INSERT INTO journal (slug, title, kicker, excerpt, body, image, published, published_at) VALUES (?,?,?,?,?,?,?,?)');
